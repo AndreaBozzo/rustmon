@@ -1,7 +1,25 @@
+//! Bevy ECS game engine implementation for Rustmon.
+//!
+//! This binary demonstrates how to integrate Bevy's Entity Component System
+//! with the core battle logic. It runs a headless simulation (no GUI) of a
+//! battle between Charmander and Bulbasaur.
+//!
+//! # Architecture
+//!
+//! This uses Bevy's ECS pattern:
+//! - **Entities**: Player creature and Enemy creature
+//! - **Components**: BattleCreature, Player/Enemy markers
+//! - **Resources**: AttackTimer for turn-based combat
+//! - **Systems**: spawn_creatures, simulate_attack, check_battle_end
+
 use bevy::prelude::*;
 use rustmon::battle::BattleCreature as CoreBattleCreature;
 use rustmon::data::{Move, Species, MoveType};
 
+/// Entry point for the Bevy application.
+///
+/// Sets up a minimal Bevy app without rendering (headless mode)
+/// and runs the battle simulation.
 fn main() {
     App::new()
         .add_plugins(MinimalPlugins)  // Solo i plugin essenziali, senza rendering
@@ -10,18 +28,39 @@ fn main() {
         .run();
 }
 
+/// Bevy Component wrapper around the core BattleCreature.
+///
+/// This newtype pattern allows us to use BattleCreature as a Bevy Component
+/// while keeping the core battle logic independent of Bevy.
 #[derive(Component, Clone, Debug)]
 struct BattleCreature(CoreBattleCreature);
 
+/// Marker component for the player's creature.
 #[derive(Component)]
 struct Player;
 
+/// Marker component for the enemy creature.
 #[derive(Component)]
 struct Enemy;
 
+/// Timer resource for turn-based combat.
+///
+/// Controls how often attacks occur (every 2 seconds).
 #[derive(Resource)]
 struct AttackTimer(Timer);
 
+/// Bevy startup system that spawns the battle participants.
+///
+/// Creates two entities:
+/// - Player's Charmander (Fire type) with Ember
+/// - Enemy's Bulbasaur (Grass type) with Vine Whip
+///
+/// Also initializes the AttackTimer resource for turn-based combat.
+///
+/// # Bevy System
+///
+/// This is a Bevy system function that runs once at startup.
+/// It uses `Commands` to spawn entities and insert resources.
 fn spawn_creatures(mut commands: Commands) {
     // Create Charmander (player)
     let charmander = Species {
@@ -75,6 +114,24 @@ fn spawn_creatures(mut commands: Commands) {
     commands.insert_resource(AttackTimer(Timer::from_seconds(2.0, TimerMode::Repeating)));
 }
 
+/// Bevy update system that simulates turn-based combat.
+///
+/// Every 2 seconds (controlled by AttackTimer), the player's creature
+/// attacks the enemy. Damage is calculated based on move power and
+/// type effectiveness, then printed to console.
+///
+/// # Bevy System
+///
+/// This system runs every frame and:
+/// 1. Ticks the attack timer
+/// 2. When timer finishes, performs an attack
+/// 3. Prints battle log to console
+/// 4. Checks if enemy has fainted
+///
+/// # Queries
+///
+/// Uses Bevy queries with marker components to distinguish player from enemy.
+/// The `Without` filter prevents querying the same entity twice.
 fn simulate_attack(
     time: Res<Time>,
     mut timer: ResMut<AttackTimer>,
@@ -106,6 +163,15 @@ fn simulate_attack(
     }
 }
 
+/// Bevy update system that checks if the battle has ended.
+///
+/// When the enemy creature faints (HP = 0), this system sends
+/// an AppExit event to gracefully shut down the application.
+///
+/// # Bevy System
+///
+/// This runs every frame and exits the app when the battle is over.
+/// Uses EventWriter to send Bevy's built-in exit event.
 fn check_battle_end(
     query_enemy: Query<&BattleCreature, With<Enemy>>,
     mut exit: EventWriter<bevy::app::AppExit>,

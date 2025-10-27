@@ -2,7 +2,7 @@
 
 A Pokemon-like game written in Rust using the Bevy game engine.
 
-**Educational Project**: This is a learning project for Rust programming and game development, created for educational purposes. It may serve as an example for the Rust Italian community ([rust-ita on GitHub](https://github.com/rust-ita)).
+**Educational Project**: This is a learning project for Rust programming and game development, created for educational purposes. It may serve as an example for the Rust Italian community and features extensive doc strings([rust-ita on GitHub](https://github.com/rust-ita)).
 
 **Disclaimer**: Pokemon is a trademark of Nintendo/Game Freak/The Pokemon Company. This project is not affiliated with, endorsed by, or associated with Nintendo. This is a fan project for educational purposes only.
 
