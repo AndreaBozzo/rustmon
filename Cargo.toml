@@ -2,16 +2,27 @@
 name = "rustmon"
 version = "0.1.0"
 edition = "2021"
+authors = ["Rustmon Contributors"]
+description = "A Pokemon-like battle simulator demonstrating Rust concepts"
+license = "MIT OR Apache-2.0"
 
-[lib]
-name = "rustmon"
-path = "core/lib.rs"
-
-[[bin]]
-name = "rustmon"
-path = "engine/main.rs"
+# Standard Rust project structure - no custom paths needed
+# Library at src/lib.rs, binary at src/main.rs
 
 [dependencies]
-bevy = "0.12"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+
+# Bevy is optional, only needed for the ECS example
+[dependencies.bevy]
+version = "0.12"
+optional = true
+
+[features]
+default = []
+bevy_integration = ["bevy"]
+
+# Examples require the bevy feature
+[[example]]
+name = "bevy_simulation"
+required-features = ["bevy_integration"]
